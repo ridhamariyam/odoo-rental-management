@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Database dumps and logs
+*.dump
+*.sql
+*.log
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

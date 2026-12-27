@@ -1,0 +1,12 @@
+{
+    "name": "Rental Management",
+    "version": "18.0.1.0.0",
+    "summary": "Bookings and availability for shops that rent out items",
+    "category": "Sales",
+    "author": "Ridha",
+    "license": "LGPL-3",
+    "depends": ["base"],
+    "data": [],
+    "application": True,
+    "installable": True,
+}

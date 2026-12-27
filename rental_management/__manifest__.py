@@ -5,8 +5,11 @@
     "category": "Sales",
     "author": "Ridha",
     "license": "LGPL-3",
-    "depends": ["base"],
-    "data": [],
+    "depends": ["mail"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_sequence_data.xml",
+    ],
     "application": True,
     "installable": True,
 }

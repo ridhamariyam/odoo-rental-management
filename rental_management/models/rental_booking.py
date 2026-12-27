@@ -70,6 +70,7 @@ class RentalBooking(models.Model):
         copy=False,
         index=True,
         tracking=True,
+        group_expand=True,  # show every kanban column, in workflow order
     )
     note = fields.Text(string="Notes")
     is_overdue = fields.Boolean(
@@ -78,6 +79,7 @@ class RentalBooking(models.Model):
         store=True,
         help="Not returned after the end date. Refreshed every day.",
     )
+    overdue_reminded = fields.Boolean(readonly=True, copy=False)
     invoice_ids = fields.One2many("account.move", "rental_booking_id", string="Invoices")
     # Staff have no accounting rights, so this is computed with sudo.
     is_invoiced = fields.Boolean(
@@ -167,8 +169,10 @@ class RentalBooking(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        invoiced_fields = {"partner_id", "branch_id", "date_start", "date_end", "line_ids"}
-        if invoiced_fields & vals.keys():
+        agreed_fields = {"partner_id", "branch_id", "date_start", "date_end", "line_ids"}
+        if agreed_fields & vals.keys():
+            # On the server, because dates can also be dragged in the calendar.
+            self._ensure_state("draft", "confirmed", "picked_up")
             for booking in self:
                 if booking.is_invoiced:
                     raise UserError(
@@ -181,9 +185,9 @@ class RentalBooking(models.Model):
         result = super().write(vals)
         if {"state", "date_end"} & vals.keys():
             # Returned or extended: the reminder is no longer needed.
-            self.filtered(lambda b: not b.is_overdue).activity_unlink(
-                ["rental_management.mail_activity_overdue_return"]
-            )
+            done = self.filtered(lambda b: b.overdue_reminded and not b.is_overdue)
+            done.activity_unlink(["rental_management.mail_activity_overdue_return"])
+            done.write({"overdue_reminded": False})
         return result
 
     @api.ondelete(at_uninstall=False)
@@ -353,10 +357,12 @@ class RentalBooking(models.Model):
             [
                 ("state", "=", "picked_up"),
                 ("date_end", "<", fields.Date.context_today(self)),
-                ("is_overdue", "=", False),
+                # Not is_overdue: a late pick-up is flagged before this runs.
+                ("overdue_reminded", "=", False),
             ]
         )
         bookings._compute_is_overdue()
+        bookings.write({"overdue_reminded": True})
         for booking in bookings:
             message = _(
                 "Due back on %s and not returned yet.",

@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fictional data only. Dates are relative to the day of installation. -->
+<odoo noupdate="1">
+    <record id="demo_user_staff" model="res.users" context="{'no_reset_password': True}">
+        <field name="name">Robin Staff</field>
+        <field name="login">staff</field>
+        <field name="password">staff</field>
+        <field name="email">staff@example.com</field>
+        <field name="groups_id" eval="[(4, ref('rental_management.group_rental_user'))]"/>
+    </record>
+    <record id="demo_branch_centre" model="rental.branch">
+        <field name="name">City Centre</field>
+        <field name="code">CC</field>
+        <field name="user_ids" eval="[(4, ref('demo_user_staff'))]"/>
+    </record>
+    <record id="demo_branch_harbour" model="rental.branch">
+        <field name="name">Harbour Street</field>
+        <field name="code">HS</field>
+    </record>
+    <record id="demo_category_gown" model="rental.category">
+        <field name="name">Wedding Gowns</field>
+    </record>
+    <record id="demo_category_evening" model="rental.category">
+        <field name="name">Evening Dresses</field>
+    </record>
+    <record id="demo_category_suit" model="rental.category">
+        <field name="name">Suits</field>
+    </record>
+    <record id="demo_category_accessory" model="rental.category">
+        <field name="name">Accessories</field>
+    </record>
+    <record id="demo_item_ivory_38" model="rental.item">
+        <field name="name">Ivory A-line Gown</field>
+        <field name="code">WG-001</field>
+        <field name="size">38</field>
+        <field name="category_id" ref="demo_category_gown"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="daily_rate">120</field>
+        <field name="deposit">300</field>
+        <field name="buffer_days">3</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_ivory.png"/>
+    </record>
+    <record id="demo_item_ivory_40" model="rental.item">
+        <field name="name">Ivory A-line Gown</field>
+        <field name="code">WG-002</field>
+        <field name="size">40</field>
+        <field name="category_id" ref="demo_category_gown"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="daily_rate">120</field>
+        <field name="deposit">300</field>
+        <field name="buffer_days">3</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_ivory.png"/>
+    </record>
+    <record id="demo_item_ballgown" model="rental.item">
+        <field name="name">Classic Ballgown</field>
+        <field name="code">WG-003</field>
+        <field name="size">38</field>
+        <field name="category_id" ref="demo_category_gown"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="daily_rate">180</field>
+        <field name="deposit">500</field>
+        <field name="buffer_days">3</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_ballgown.png"/>
+    </record>
+    <record id="demo_item_red" model="rental.item">
+        <field name="name">Crimson Evening Dress</field>
+        <field name="code">ED-001</field>
+        <field name="size">36</field>
+        <field name="category_id" ref="demo_category_evening"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="daily_rate">60</field>
+        <field name="deposit">120</field>
+        <field name="buffer_days">2</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_red.png"/>
+    </record>
+    <record id="demo_item_veil" model="rental.item">
+        <field name="name">Cathedral Veil</field>
+        <field name="code">AC-001</field>
+        <field name="size">One size</field>
+        <field name="category_id" ref="demo_category_accessory"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="daily_rate">20</field>
+        <field name="deposit">40</field>
+        <field name="buffer_days">1</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/veil.png"/>
+    </record>
+    <record id="demo_item_sheath" model="rental.item">
+        <field name="name">Champagne Sheath Gown</field>
+        <field name="code">WG-101</field>
+        <field name="size">38</field>
+        <field name="category_id" ref="demo_category_gown"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="daily_rate">140</field>
+        <field name="deposit">350</field>
+        <field name="buffer_days">3</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_sheath.png"/>
+    </record>
+    <record id="demo_item_green" model="rental.item">
+        <field name="name">Emerald Evening Dress</field>
+        <field name="code">ED-101</field>
+        <field name="size">40</field>
+        <field name="category_id" ref="demo_category_evening"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="daily_rate">65</field>
+        <field name="deposit">120</field>
+        <field name="buffer_days">2</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/gown_green.png"/>
+    </record>
+    <record id="demo_item_suit" model="rental.item">
+        <field name="name">Midnight Three-piece Suit</field>
+        <field name="code">SU-101</field>
+        <field name="size">50</field>
+        <field name="category_id" ref="demo_category_suit"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="daily_rate">75</field>
+        <field name="deposit">150</field>
+        <field name="buffer_days">2</field>
+        <field name="image_1920" type="base64" file="rental_management/static/img/suit.png"/>
+    </record>
+    <record id="demo_partner_1" model="res.partner">
+        <field name="name">Ada Sample</field>
+        <field name="email">customer1@example.com</field>
+        <field name="phone">+1 555-0101</field>
+        <field name="street">1 Example Street</field>
+        <field name="city">Sampletown</field>
+    </record>
+    <record id="demo_partner_2" model="res.partner">
+        <field name="name">Noor Example</field>
+        <field name="email">customer2@example.com</field>
+        <field name="phone">+1 555-0102</field>
+        <field name="street">2 Example Street</field>
+        <field name="city">Sampletown</field>
+    </record>
+    <record id="demo_partner_3" model="res.partner">
+        <field name="name">Mia Placeholder</field>
+        <field name="email">customer3@example.com</field>
+        <field name="phone">+1 555-0103</field>
+        <field name="street">3 Example Street</field>
+        <field name="city">Sampletown</field>
+    </record>
+    <record id="demo_partner_4" model="res.partner">
+        <field name="name">Leo Specimen</field>
+        <field name="email">customer4@example.com</field>
+        <field name="phone">+1 555-0104</field>
+        <field name="street">4 Example Street</field>
+        <field name="city">Sampletown</field>
+    </record>
+    <record id="demo_partner_5" model="res.partner">
+        <field name="name">Kim Fictional</field>
+        <field name="email">customer5@example.com</field>
+        <field name="phone">+1 555-0105</field>
+        <field name="street">5 Example Street</field>
+        <field name="city">Sampletown</field>
+    </record>
+    <record id="demo_booking_past_1" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_1"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-62)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-60)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ivory_38')}), (0, 0, {'item_id': ref('demo_item_veil')})]"/>
+    </record>
+    <record id="demo_booking_past_2" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_2"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-58)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-56)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_sheath')})]"/>
+    </record>
+    <record id="demo_booking_past_3" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_3"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-34)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-31)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ballgown')})]"/>
+    </record>
+    <record id="demo_booking_past_4" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_4"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-30)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-29)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_suit')}), (0, 0, {'item_id': ref('demo_item_green')})]"/>
+    </record>
+    <record id="demo_booking_past_5" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_5"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-20)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-18)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ivory_40')})]"/>
+    </record>
+    <record id="demo_booking_overdue" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_2"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-6)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=-3)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_red')})]"/>
+    </record>
+    <record id="demo_booking_out" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_1"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=-1)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_suit')})]"/>
+    </record>
+    <record id="demo_booking_soon" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_3"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=4)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ivory_38')}), (0, 0, {'item_id': ref('demo_item_veil')})]"/>
+    </record>
+    <record id="demo_booking_later" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_4"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=9)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=11)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_sheath')})]"/>
+    </record>
+    <record id="demo_booking_next_month" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_5"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=33)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ballgown')})]"/>
+    </record>
+    <record id="demo_booking_draft" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_1"/>
+        <field name="branch_id" ref="demo_branch_centre"/>
+        <field name="user_id" ref="demo_user_staff"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=14)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=16)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_ivory_40')})]"/>
+    </record>
+    <record id="demo_booking_cancelled" model="rental.booking">
+        <field name="partner_id" ref="demo_partner_4"/>
+        <field name="branch_id" ref="demo_branch_harbour"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(days=5)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=6)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'item_id': ref('demo_item_green')})]"/>
+    </record>
+
+    <!-- Use the real buttons, so demo bookings pass the same checks as real ones. -->
+    <!-- Past bookings go first: an item that is picked up counts as busy until today. -->
+    <function model="rental.booking" name="action_confirm" eval="[[ref('demo_booking_past_1'), ref('demo_booking_past_2'), ref('demo_booking_past_3'), ref('demo_booking_past_4'), ref('demo_booking_past_5')]]"/>
+    <function model="rental.booking" name="action_receive_deposit" eval="[[ref('demo_booking_past_1'), ref('demo_booking_past_2'), ref('demo_booking_past_3'), ref('demo_booking_past_4'), ref('demo_booking_past_5')]]"/>
+    <function model="rental.booking" name="action_pick_up" eval="[[ref('demo_booking_past_1'), ref('demo_booking_past_2'), ref('demo_booking_past_3'), ref('demo_booking_past_4'), ref('demo_booking_past_5')]]"/>
+    <function model="rental.booking" name="action_return" eval="[[ref('demo_booking_past_1'), ref('demo_booking_past_2'), ref('demo_booking_past_3'), ref('demo_booking_past_4'), ref('demo_booking_past_5')]]"/>
+    <function model="rental.booking" name="action_refund_deposit" eval="[[ref('demo_booking_past_1'), ref('demo_booking_past_2'), ref('demo_booking_past_3'), ref('demo_booking_past_4'), ref('demo_booking_past_5')]]"/>
+    <record id="demo_booking_past_1" model="rental.booking">
+        <field name="return_date" eval="(DateTime.today() + relativedelta(days=-60)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_booking_past_2" model="rental.booking">
+        <field name="return_date" eval="(DateTime.today() + relativedelta(days=-55)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_booking_past_3" model="rental.booking">
+        <field name="return_date" eval="(DateTime.today() + relativedelta(days=-31)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_booking_past_4" model="rental.booking">
+        <field name="return_date" eval="(DateTime.today() + relativedelta(days=-29)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_booking_past_5" model="rental.booking">
+        <field name="return_date" eval="(DateTime.today() + relativedelta(days=-18)).strftime('%Y-%m-%d')"/>
+    </record>
+    <function model="rental.booking" name="action_confirm" eval="[[ref('demo_booking_overdue'), ref('demo_booking_out'), ref('demo_booking_soon'), ref('demo_booking_later'), ref('demo_booking_next_month')]]"/>
+    <function model="rental.booking" name="action_receive_deposit" eval="[[ref('demo_booking_overdue'), ref('demo_booking_out')]]"/>
+    <function model="rental.booking" name="action_pick_up" eval="[[ref('demo_booking_overdue'), ref('demo_booking_out')]]"/>
+    <function model="rental.booking" name="action_cancel" eval="[[ref('demo_booking_cancelled')]]"/>
+    <function model="rental.booking" name="_cron_flag_overdue"/>
+</odoo>

@@ -64,3 +64,20 @@ class TestOverdue(RentalCommon):
         self._run_cron("2040-03-13")
         self.assertTrue(self.booking.is_overdue)
         self.assertFalse(self.booking.activity_ids)
+
+    def test_reminder_when_already_late_at_pick_up(self):
+        """The flag is set before the cron runs, but the reminder must follow."""
+        with freeze_time("2040-03-14"):
+            self.booking.action_pick_up()
+            self.assertTrue(self.booking.is_overdue)
+        self._run_cron("2040-03-15")
+        self.assertEqual(len(self.booking.activity_ids), 1)
+
+    def test_new_reminder_when_an_extension_also_expires(self):
+        with freeze_time("2040-03-10"):
+            self.booking.action_pick_up()
+        self._run_cron("2040-03-13")
+        with freeze_time("2040-03-13"):
+            self.booking.date_end = "2040-03-15"
+        self._run_cron("2040-03-16")
+        self.assertEqual(len(self.booking.activity_ids), 1)

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_rental_root" name="Rental" sequence="45"
+              web_icon="rental_management,static/description/icon.png"
               groups="group_rental_user"/>
 
     <menuitem id="menu_rental_booking" name="Bookings" parent="menu_rental_root"

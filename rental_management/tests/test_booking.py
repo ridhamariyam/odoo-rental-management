@@ -65,6 +65,14 @@ class TestBooking(RentalCommon):
         with self.assertRaises(UserError):
             booking.action_cancel()
 
+    def test_returned_booking_is_history(self):
+        booking = self._create_booking(10, 12)
+        booking.action_confirm()
+        booking.action_pick_up()
+        booking.action_return()
+        with self.assertRaises(UserError):
+            booking.date_end = date(2040, 3, 20)
+
     def test_cancel_and_reset(self):
         booking = self._create_booking(10, 12)
         booking.action_cancel()

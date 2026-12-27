@@ -21,6 +21,7 @@
         "views/rental_booking_views.xml",
         "views/rental_menus.xml",
     ],
+    "demo": ["demo/rental_demo.xml"],
     "application": True,
     "installable": True,
 }

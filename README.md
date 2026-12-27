@@ -15,6 +15,36 @@ is unique, needs cleaning between customers and must never be promised twice.
 - Daily check that flags overdue returns and reminds the responsible person
 - Revenue report by branch and item (pivot and graph)
 
+## Screenshots
+
+**Bookings.** Overdue returns are shown in red.
+
+![List of bookings with coloured statuses](docs/01-bookings-list.png)
+
+**Double bookings are refused,** including cleaning days.
+
+![Error message saying the gown is already booked](docs/07-double-booking.png)
+
+**Find Available Items** by date, category and size.
+
+![Dialog listing free wedding gowns in size 38](docs/06-find-items.png)
+
+**Revenue report** by branch and item.
+
+![Pivot table of revenue by branch, item and month](docs/10-revenue-pivot.png)
+
+<details>
+<summary>More screenshots</summary>
+
+| | |
+|---|---|
+| Overdue booking with reminder<br>![Booking form with overdue ribbon and planned activity](docs/02-booking-form.png) | Calendar by branch<br>![Month calendar of bookings](docs/03-calendar.png) |
+| Bookings by status<br>![Kanban board with a column per status](docs/04-kanban.png) | Items<br>![Item cards with images, sizes and rates](docs/05-items.png) |
+| Rental agreement (PDF)<br>![Printed rental agreement with signature lines](docs/08-agreement.png) | Customer invoice<br>![Draft invoice created from a booking](docs/09-invoice.png) |
+| Revenue graph<br>![Stacked bars of revenue by branch](docs/11-revenue-graph.png) | Staff view: own branch only<br>![Bookings of one branch as seen by staff](docs/12-staff-view.png) |
+
+</details>
+
 ## Requirements
 
 Docker with Docker Compose.

@@ -4,3 +4,4 @@ access_rental_category_admin,rental.category admin,model_rental_category,base.gr
 access_rental_item_admin,rental.item admin,model_rental_item,base.group_system,1,1,1,1
 access_rental_booking_admin,rental.booking admin,model_rental_booking,base.group_system,1,1,1,1
 access_rental_booking_line_admin,rental.booking.line admin,model_rental_booking_line,base.group_system,1,1,1,1
+access_rental_availability_wizard_admin,rental.availability.wizard admin,model_rental_availability_wizard,base.group_system,1,1,1,1

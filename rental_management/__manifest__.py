@@ -9,6 +9,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
+        "wizard/rental_availability_wizard_views.xml",
     ],
     "application": True,
     "installable": True,

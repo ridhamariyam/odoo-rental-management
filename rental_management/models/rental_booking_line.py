@@ -63,3 +63,29 @@ class RentalBookingLine(models.Model):
                         branch=line.booking_id.branch_id.name,
                     )
                 )
+
+    @api.constrains("item_id", "booking_id")
+    def _check_availability(self):
+        """Also check when an item is added to a booking that is already confirmed."""
+        self.booking_id._check_availability()
+
+    def _get_occupied_until(self):
+        """Last day the item is with the customer, before cleaning."""
+        self.ensure_one()
+        if self.state == "returned":
+            return self.booking_id.return_date or self.date_end
+        if self.state == "picked_up":
+            # A late item is still out today, whatever the booking says.
+            return max(self.date_end, fields.Date.context_today(self))
+        return self.date_end
+
+    def _get_conflict_label(self):
+        """Describe a conflict without naming the other customer."""
+        self.ensure_one()
+        return _(
+            "%(item)s: booked from %(start)s to %(end)s, plus %(buffer)s cleaning day(s)",
+            item=self.item_id.display_name,
+            start=fields.Date.to_string(self.date_start),
+            end=fields.Date.to_string(self._get_occupied_until()),
+            buffer=self.item_id.buffer_days,
+        )

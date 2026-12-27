@@ -107,6 +107,29 @@ class RentalBooking(models.Model):
     def _check_item_branches(self):
         self.line_ids._check_item_branch()
 
+    @api.constrains("state", "date_start", "date_end")
+    def _check_availability(self):
+        """Refuse double bookings.
+
+        This is a constraint and not only part of the Confirm button, so it also
+        covers imports, API calls and date changes on a confirmed booking.
+        """
+        bookings = self.filtered(lambda b: b.state in ("confirmed", "picked_up"))
+        bookings.line_ids.item_id._lock_for_booking()
+        for booking in bookings:
+            conflicts = booking.line_ids.item_id._find_conflicting_lines(
+                booking.date_start, booking.date_end, ignore_booking=booking
+            )
+            if booking.state == "picked_up":
+                # An item that is back may be handed over again even if the
+                # previous late return used up its cleaning days.
+                conflicts = conflicts.filtered(lambda l: l.state != "returned")
+            if conflicts:
+                raise ValidationError(
+                    _("These items are not available:")
+                    + "".join(f"\n- {line._get_conflict_label()}" for line in conflicts)
+                )
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:

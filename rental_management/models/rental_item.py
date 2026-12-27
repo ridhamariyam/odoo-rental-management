@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -77,6 +79,70 @@ class RentalItem(models.Model):
                     booking=line.booking_id.name,
                 )
             )
+
+    # ------------------------------------------------------------
+    # Availability
+    # ------------------------------------------------------------
+
+    def _lock_for_booking(self):
+        """Let only one transaction at a time book these items.
+
+        Odoo transactions run in REPEATABLE READ: each one keeps seeing the
+        database as it was when it started. Waiting for a lock is therefore not
+        enough, because after the wait we still would not see the booking that
+        the other transaction just saved. The UPDATE changes no value, but it
+        makes PostgreSQL raise a serialization error in the transaction that
+        waited. Odoo then retries that whole request with fresh data.
+        """
+        if not self:
+            return
+        # Always lock in the same order, so two bookings cannot deadlock.
+        self.env.cr.execute(
+            "SELECT id FROM rental_item WHERE id IN %s ORDER BY id FOR UPDATE",
+            [tuple(self.ids)],
+        )
+        self.env.cr.execute(
+            "UPDATE rental_item SET write_date = write_date WHERE id IN %s",
+            [tuple(self.ids)],
+        )
+
+    def _find_conflicting_lines(self, date_start, date_end, ignore_booking=None):
+        """Return the booking lines that keep these items busy in the period.
+
+        Two bookings of an item need at least ``buffer_days`` free days between
+        them. sudo() is needed because a conflict must be found even if the
+        user is not allowed to read the other booking.
+        """
+        if not self:
+            return self.env["rental.booking.line"]
+        max_buffer = timedelta(days=max(self.mapped("buffer_days")))
+        domain = [
+            ("item_id", "in", self.ids),
+            ("state", "in", ("confirmed", "picked_up", "returned")),
+            ("date_start", "<=", date_end + max_buffer),
+            # Skip old history. The exact check for each item is done below.
+            "|",
+            "|",
+            ("state", "=", "picked_up"),
+            ("date_end", ">=", date_start - max_buffer),
+            ("booking_id.return_date", ">=", date_start - max_buffer),
+        ]
+        if ignore_booking:
+            domain.append(("booking_id", "not in", ignore_booking.ids))
+
+        def overlaps(line):
+            buffer = timedelta(days=line.item_id.buffer_days)
+            return (
+                line.date_start <= date_end + buffer
+                and line._get_occupied_until() + buffer >= date_start
+            )
+
+        return self.env["rental.booking.line"].sudo().search(domain).filtered(overlaps)
+
+    def _filter_available(self, date_start, date_end):
+        return self - self._find_conflicting_lines(date_start, date_end).item_id.sudo(
+            self.env.su
+        )
 
     def action_view_bookings(self):
         self.ensure_one()

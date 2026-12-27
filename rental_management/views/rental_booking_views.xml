@@ -4,7 +4,8 @@
         <field name="name">rental.booking.list</field>
         <field name="model">rental.booking</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state == 'cancelled'">
+            <list decoration-muted="state == 'cancelled'" decoration-danger="is_overdue">
+                <field name="is_overdue" column_invisible="True"/>
                 <field name="name" class="fw-bold"/>
                 <field name="partner_id"/>
                 <field name="branch_id"/>
@@ -31,11 +32,15 @@
                 <field name="currency_id"/>
                 <templates>
                     <t t-name="card">
+                        <field name="is_overdue" invisible="1"/>
                         <div class="d-flex justify-content-between">
                             <field name="partner_id" class="fw-bold"/>
                             <field name="amount_total" widget="monetary"/>
                         </div>
-                        <field name="name" class="text-muted"/>
+                        <div>
+                            <field name="name" class="text-muted"/>
+                            <span invisible="not is_overdue" class="badge text-bg-danger ms-1">Overdue</span>
+                        </div>
                         <div><field name="date_start"/> → <field name="date_end"/></div>
                         <footer>
                             <field name="branch_id"/>
@@ -72,6 +77,8 @@
                             class="btn-primary" invisible="state != 'confirmed'"/>
                     <button name="action_return" type="object" string="Return"
                             class="btn-primary" invisible="state != 'picked_up'"/>
+                    <button name="action_create_invoice" type="object" string="Create Invoice"
+                            invisible="is_invoiced or state not in ('confirmed', 'picked_up', 'returned')"/>
                     <button name="action_receive_deposit" type="object" string="Receive Deposit"
                             invisible="not deposit_total or deposit_state != 'pending' or state not in ('confirmed', 'picked_up')"/>
                     <button name="action_refund_deposit" type="object" string="Refund Deposit"
@@ -88,6 +95,13 @@
                            statusbar_visible="draft,confirmed,picked_up,returned"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" string="Invoice"
+                                class="oe_stat_button" icon="fa-pencil-square-o"
+                                groups="account.group_account_invoice" invisible="not is_invoiced"/>
+                    </div>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <field name="is_overdue" invisible="1"/>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
@@ -101,10 +115,11 @@
                         <group>
                             <field name="date_start" readonly="state != 'draft'"/>
                             <!-- Stays editable so a customer can extend a rental. -->
-                            <field name="date_end" readonly="state not in ('draft', 'confirmed', 'picked_up')"/>
+                            <field name="date_end" readonly="is_invoiced or state not in ('draft', 'confirmed', 'picked_up')"/>
                             <field name="rental_days"/>
                             <field name="return_date" invisible="not return_date"/>
                             <field name="deposit_state" invisible="not deposit_total"/>
+                            <field name="is_invoiced"/>
                         </group>
                     </group>
                     <notebook>
@@ -150,6 +165,7 @@
                         domain="[('state', '=', 'confirmed'), ('date_start', '=', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter name="return_today" string="Returns Today"
                         domain="[('state', '=', 'picked_up'), ('date_end', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
                 <separator/>
                 <filter name="deposit_held" string="Deposit Held" domain="[('deposit_state', '=', 'held')]"/>
                 <separator/>

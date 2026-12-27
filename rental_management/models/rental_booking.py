@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import format_date
 
 
 class RentalBooking(models.Model):
@@ -71,6 +72,17 @@ class RentalBooking(models.Model):
         tracking=True,
     )
     note = fields.Text(string="Notes")
+    is_overdue = fields.Boolean(
+        string="Overdue",
+        compute="_compute_is_overdue",
+        store=True,
+        help="Not returned after the end date. Refreshed every day.",
+    )
+    invoice_ids = fields.One2many("account.move", "rental_booking_id", string="Invoices")
+    # Staff have no accounting rights, so this is computed with sudo.
+    is_invoiced = fields.Boolean(
+        string="Invoiced", compute="_compute_is_invoiced", compute_sudo=True
+    )
 
     _sql_constraints = [
         (
@@ -102,6 +114,23 @@ class RentalBooking(models.Model):
         for booking in self:
             booking.amount_total = sum(booking.line_ids.mapped("subtotal"))
             booking.deposit_total = sum(booking.line_ids.mapped("deposit"))
+
+    @api.depends("state", "date_end")
+    def _compute_is_overdue(self):
+        """Stored, so it can be searched. The passing of time does not trigger a
+        recompute, which is why the daily scheduled action does it."""
+        today = fields.Date.context_today(self)
+        for booking in self:
+            booking.is_overdue = (
+                booking.state == "picked_up"
+                and bool(booking.date_end)
+                and booking.date_end < today
+            )
+
+    @api.depends("invoice_ids.state", "invoice_ids.payment_state")
+    def _compute_is_invoiced(self):
+        for booking in self:
+            booking.is_invoiced = bool(booking._get_active_invoices())
 
     @api.constrains("branch_id", "line_ids")
     def _check_item_branches(self):
@@ -136,6 +165,26 @@ class RentalBooking(models.Model):
             if vals.get("name", "New") == "New":
                 vals["name"] = self.env["ir.sequence"].next_by_code("rental.booking")
         return super().create(vals_list)
+
+    def write(self, vals):
+        invoiced_fields = {"partner_id", "branch_id", "date_start", "date_end", "line_ids"}
+        if invoiced_fields & vals.keys():
+            for booking in self:
+                if booking.is_invoiced:
+                    raise UserError(
+                        _(
+                            "%s is already invoiced. Cancel or credit the invoice "
+                            "before changing it.",
+                            booking.name,
+                        )
+                    )
+        result = super().write(vals)
+        if {"state", "date_end"} & vals.keys():
+            # Returned or extended: the reminder is no longer needed.
+            self.filtered(lambda b: not b.is_overdue).activity_unlink(
+                ["rental_management.mail_activity_overdue_return"]
+            )
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft_or_cancelled(self):
@@ -179,6 +228,13 @@ class RentalBooking(models.Model):
 
     def action_cancel(self):
         self._ensure_state("draft", "confirmed")
+        for booking in self:
+            invoices = booking._get_active_invoices()
+            if any(invoice.state == "posted" for invoice in invoices):
+                raise UserError(
+                    _("Credit the posted invoice of %s before cancelling.", booking.name)
+                )
+            invoices.button_cancel()
         self.write({"state": "cancelled"})
 
     def action_reset_to_draft(self):
@@ -208,3 +264,111 @@ class RentalBooking(models.Model):
     def action_withhold_deposit(self):
         self._ensure_state("returned", "cancelled")
         self._set_deposit_state("held", "withheld")
+
+    # ------------------------------------------------------------
+    # Invoicing
+    # ------------------------------------------------------------
+
+    def _get_active_invoices(self):
+        """Invoices that still count: not cancelled and not fully credited."""
+        return self.sudo().invoice_ids.filtered(
+            lambda move: move.state != "cancel" and move.payment_state != "reversed"
+        )
+
+    def _prepare_invoice_vals(self):
+        """The deposit is left out: it is money to give back, not revenue."""
+        self.ensure_one()
+        lang = self.partner_id.lang
+        period = _(
+            "%(start)s to %(end)s",
+            start=format_date(self.env, self.date_start, lang_code=lang),
+            end=format_date(self.env, self.date_end, lang_code=lang),
+        )
+        return {
+            "move_type": "out_invoice",
+            "partner_id": self.partner_id.id,
+            "company_id": self.company_id.id,
+            "currency_id": self.currency_id.id,
+            "invoice_origin": self.name,
+            "rental_booking_id": self.id,
+            "invoice_line_ids": [
+                (
+                    0,
+                    0,
+                    {
+                        "name": f"{line.item_id.display_name}, {period}",
+                        "quantity": self.rental_days,
+                        "price_unit": line.rate,
+                    },
+                )
+                for line in self.line_ids
+            ],
+        }
+
+    def action_create_invoice(self):
+        self.ensure_one()
+        self._ensure_state("confirmed", "picked_up", "returned")
+        self.check_access("write")
+        if self.is_invoiced:
+            raise UserError(_("%s already has an invoice.", self.name))
+        # sudo: staff may create this one draft without general invoicing rights.
+        invoice = (
+            self.env["account.move"]
+            .sudo()
+            .with_company(self.company_id)
+            .create(self._prepare_invoice_vals())
+        )
+        self.message_post(body=_("Draft invoice created."))
+        if self.env.user.has_group("account.group_account_invoice"):
+            return self.action_view_invoice()
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "message": _("Draft invoice created. A manager can now review it."),
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }
+
+    def action_view_invoice(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Invoice"),
+            "res_model": "account.move",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "res_id": self._get_active_invoices()[:1].id,
+        }
+
+    # ------------------------------------------------------------
+    # Scheduled action
+    # ------------------------------------------------------------
+
+    @api.model
+    def _cron_flag_overdue(self):
+        """Flag late returns once and remind the responsible person."""
+        bookings = self.search(
+            [
+                ("state", "=", "picked_up"),
+                ("date_end", "<", fields.Date.context_today(self)),
+                ("is_overdue", "=", False),
+            ]
+        )
+        bookings._compute_is_overdue()
+        for booking in bookings:
+            message = _(
+                "Due back on %s and not returned yet.",
+                format_date(self.env, booking.date_end),
+            )
+            user = booking.user_id
+            # Someone may have left the branch since they made the booking.
+            if user.active and booking.with_user(user).has_access("read"):
+                booking.activity_schedule(
+                    "rental_management.mail_activity_overdue_return",
+                    user_id=user.id,
+                    note=message,
+                )
+            else:
+                booking.message_post(body=message)

@@ -1,3 +1,4 @@
+from . import account_move
 from . import rental_branch
 from . import rental_category
 from . import rental_item

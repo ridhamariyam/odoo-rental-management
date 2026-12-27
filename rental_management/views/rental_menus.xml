@@ -10,6 +10,9 @@
     <menuitem id="menu_rental_item" name="Items" parent="menu_rental_root"
               action="rental_item_action" sequence="30"/>
 
+    <menuitem id="menu_rental_report" name="Revenue Report" parent="menu_rental_root"
+              action="rental_revenue_action" groups="group_rental_manager" sequence="40"/>
+
     <menuitem id="menu_rental_config" name="Configuration" parent="menu_rental_root"
               groups="group_rental_manager" sequence="100"/>
     <menuitem id="menu_rental_branch" name="Branches" parent="menu_rental_config"

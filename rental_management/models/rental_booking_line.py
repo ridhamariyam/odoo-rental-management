@@ -15,7 +15,11 @@ class RentalBookingLine(models.Model):
     # Computed from the item but editable: staff can give a discount, and later
     # price changes on the item do not alter existing bookings.
     rate = fields.Monetary(
-        string="Daily Rate", compute="_compute_prices", store=True, readonly=False
+        string="Daily Rate",
+        compute="_compute_prices",
+        store=True,
+        readonly=False,
+        aggregator="avg",
     )
     deposit = fields.Monetary(compute="_compute_prices", store=True, readonly=False)
     subtotal = fields.Monetary(compute="_compute_subtotal", store=True)

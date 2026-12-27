@@ -1,7 +1,12 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_rental_branch_admin,rental.branch admin,model_rental_branch,base.group_system,1,1,1,1
-access_rental_category_admin,rental.category admin,model_rental_category,base.group_system,1,1,1,1
-access_rental_item_admin,rental.item admin,model_rental_item,base.group_system,1,1,1,1
-access_rental_booking_admin,rental.booking admin,model_rental_booking,base.group_system,1,1,1,1
-access_rental_booking_line_admin,rental.booking.line admin,model_rental_booking_line,base.group_system,1,1,1,1
-access_rental_availability_wizard_admin,rental.availability.wizard admin,model_rental_availability_wizard,base.group_system,1,1,1,1
+access_rental_branch_user,rental.branch staff,model_rental_branch,group_rental_user,1,0,0,0
+access_rental_branch_manager,rental.branch manager,model_rental_branch,group_rental_manager,1,1,1,1
+access_rental_category_user,rental.category staff,model_rental_category,group_rental_user,1,0,0,0
+access_rental_category_manager,rental.category manager,model_rental_category,group_rental_manager,1,1,1,1
+access_rental_item_user,rental.item staff,model_rental_item,group_rental_user,1,0,0,0
+access_rental_item_manager,rental.item manager,model_rental_item,group_rental_manager,1,1,1,1
+access_rental_booking_user,rental.booking staff,model_rental_booking,group_rental_user,1,1,1,0
+access_rental_booking_manager,rental.booking manager,model_rental_booking,group_rental_manager,1,1,1,1
+access_rental_booking_line_user,rental.booking.line staff,model_rental_booking_line,group_rental_user,1,1,1,1
+access_rental_booking_line_manager,rental.booking.line manager,model_rental_booking_line,group_rental_manager,1,1,1,1
+access_rental_availability_wizard_user,rental.availability.wizard staff,model_rental_availability_wizard,group_rental_user,1,1,1,1

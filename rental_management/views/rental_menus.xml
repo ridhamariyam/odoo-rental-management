@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rental_root" name="Rental" sequence="45"
+              groups="group_rental_user"/>
+
+    <menuitem id="menu_rental_booking" name="Bookings" parent="menu_rental_root"
+              action="rental_booking_action" sequence="10"/>
+    <menuitem id="menu_rental_availability" name="Find Available Items" parent="menu_rental_root"
+              action="rental_availability_wizard_action" sequence="20"/>
+    <menuitem id="menu_rental_item" name="Items" parent="menu_rental_root"
+              action="rental_item_action" sequence="30"/>
+
+    <menuitem id="menu_rental_config" name="Configuration" parent="menu_rental_root"
+              groups="group_rental_manager" sequence="100"/>
+    <menuitem id="menu_rental_branch" name="Branches" parent="menu_rental_config"
+              action="rental_branch_action" sequence="10"/>
+    <menuitem id="menu_rental_category" name="Categories" parent="menu_rental_config"
+              action="rental_category_action" sequence="20"/>
+</odoo>
